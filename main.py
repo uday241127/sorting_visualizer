@@ -22,40 +22,45 @@ def step(arr):
     
     if i>=n-1:
         is_sorted=True
-        return None
+        return None,False
 
     if j>=n-1-i:
         j=0
         i+=1
-        return None
+        return None,True
     
     compare=(j,j+1)
     if arr[j]>arr[j+1]:
         arr[j+1],arr[j]=arr[j],arr[j+1]
     j+=1
-    return compare
+    return compare,False
 
 def random_gen():
     arr=np.random.randint(1,400,n)
     return arr
 
-def draw_bars(screen,arr,highlighted=None):
+def draw_bars(screen,arr,k,highlighted=None):
     highlighted=highlighted or set()
     screen.fill((0,0,0))
     x=0
-    for i in range(0,n):
+    for idx in range(0,n-k):
         color=(255,100,100)
-        if i in highlighted:
+        if idx in highlighted:
             color=(0,255,0)
-        pygame.draw.rect(screen,color,(x,h-arr[i],w/(2*n),arr[i]))
+        pygame.draw.rect(screen,color,(x,h-arr[idx],w/(2*n),arr[idx]))
         x=x+2*(w/(2*n))
+
+    for idx in range(n-k,n):
+        pygame.draw.rect(screen,(0,0,255),(x,h-arr[idx],w/(2*n),arr[idx]))
+        x=x+2*(w/(2*n))
+
     pygame.display.update()
 
 arr=random_gen()
 highlighted=set()
 frame_count=0
 step_inc=3
-
+k=0
 while run:
     
     for event in pygame.event.get():
@@ -64,16 +69,26 @@ while run:
         if event.type==pygame.KEYDOWN:
             if event.key==pygame.K_r:
                 arr=random_gen()
+                is_sorted=False
+                i=0
+                j=0
+                k=0
 
     if not is_sorted:
         frame_count+=1
         if frame_count>=step_inc:
             frame_count=0
-            result=step(arr)
+            result,done=step(arr)
             if result!=None:
                 highlighted=set(result)
-
-    draw_bars(screen,arr,highlighted)
+            if done:
+                k+=1
+    if is_sorted:
+        k+=1
+        run=False
+    draw_bars(screen,arr,k,highlighted)
+    if is_sorted:
+        pygame.time.delay(2000)
     clock.tick(60)
 
 pygame.quit()
